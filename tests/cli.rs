@@ -74,6 +74,17 @@ impl Sandbox {
         fs::read_to_string(self.state.join("written")).unwrap()
     }
 
+    /// `Store::restart_weather` sleeps before spawning, so poll for the marker.
+    fn wait_for_restart(&self) -> bool {
+        for _ in 0..40 {
+            if self.state.join("restarted").exists() {
+                return true;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        false
+    }
+
     fn command(&self, args: &[&str]) -> Command {
         let mut cmd = Command::new(BIN);
         let path = format!(
@@ -169,6 +180,23 @@ fn no_restart_skips_weather_restart() {
     assert!(out.status.success());
     assert!(!String::from_utf8_lossy(&out.stdout).contains("Restarting"));
     assert!(!sandbox.state.join("restarted").exists());
+}
+
+#[test]
+fn restarts_weather_after_adding() {
+    let sandbox = Sandbox::new();
+    let out = sandbox.run(&["Berlin", "52.52", "13.405"]);
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        String::from_utf8_lossy(&out.stdout).contains("Restarting GNOME Weather..."),
+        "stdout: {}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+    assert!(sandbox.wait_for_restart(), "gnome-weather was not started");
 }
 
 #[test]

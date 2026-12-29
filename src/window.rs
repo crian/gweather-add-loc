@@ -1,6 +1,7 @@
 //! Main window.
 
 use crate::store::Store;
+use crate::validate::{parse_location, InputError};
 use adw::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
@@ -16,11 +17,6 @@ struct Ui {
     rows: RefCell<Vec<adw::ActionRow>>,
     reload_generation: Cell<u64>,
     store: Store,
-}
-
-fn parse_float(text: &str) -> Result<f64, std::num::ParseFloatError> {
-    // accept both "." and "," as decimal separator
-    text.trim().replace(',', ".").parse::<f64>()
 }
 
 /// Run `f` in a thread and return a channel that yields its result.
@@ -112,29 +108,25 @@ impl Ui {
     }
 
     fn on_add(self: &Rc<Self>) {
-        let name = self.name_row.text().trim().to_string();
-        if name.is_empty() {
-            self.toast("Please enter a name");
-            return;
-        }
-        let (lat, lon) = match (
-            parse_float(&self.lat_row.text()),
-            parse_float(&self.lon_row.text()),
+        let location = match parse_location(
+            &self.name_row.text(),
+            &self.lat_row.text(),
+            &self.lon_row.text(),
         ) {
-            (Ok(a), Ok(b)) => (a, b),
-            _ => {
-                self.toast("Coordinates must be numbers");
+            Ok(location) => location,
+            Err(error) => {
+                self.toast(match error {
+                    InputError::EmptyName => "Please enter a name",
+                    InputError::NotANumber => "Coordinates must be numbers",
+                    InputError::NotFinite => "Coordinates must be finite numbers",
+                    InputError::LatitudeOutOfRange | InputError::LongitudeOutOfRange => {
+                        "Coordinates out of range"
+                    }
+                });
                 return;
             }
         };
-        if !lat.is_finite() || !lon.is_finite() {
-            self.toast("Coordinates must be finite numbers");
-            return;
-        }
-        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
-            self.toast("Coordinates out of range");
-            return;
-        }
+        let (name, lat, lon) = (location.name, location.lat, location.lon);
 
         let name_clone = name.clone();
         let store = self.store.clone();

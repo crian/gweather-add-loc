@@ -1,5 +1,6 @@
 mod cli;
 mod store;
+mod validate;
 mod window;
 
 use adw::prelude::*;

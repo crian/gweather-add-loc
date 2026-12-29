@@ -1,6 +1,7 @@
 //! Command line mode: add a location without starting the GUI.
 
 use crate::store::Store;
+use crate::validate::{parse_location, InputError};
 use gtk::glib::ExitCode;
 
 const USAGE: &str = "\
@@ -124,43 +125,31 @@ fn parse_args(args: &[String]) -> Result<Command, ArgError> {
         return Err(ArgError::Usage);
     }
 
-    let name = positional[0];
-    let lat_text = positional[1].replace(',', ".");
-    let lon_text = positional[2].replace(',', ".");
-
-    if name.trim().is_empty() {
-        return Err(ArgError::Invalid(
-            "the location name must not be empty.".to_string(),
-        ));
-    }
-    let (Some(lat), Some(lon)) = (parse_coord(&lat_text), parse_coord(&lon_text)) else {
-        return Err(ArgError::Invalid(
-            "latitude and longitude must be numbers (e.g. 52.5200 13.4050).".to_string(),
-        ));
-    };
-    if !(-90.0..=90.0).contains(&lat) {
-        return Err(ArgError::Invalid(
-            "latitude must be between -90 and 90 (latitude comes first).".to_string(),
-        ));
-    }
-    if !(-180.0..=180.0).contains(&lon) {
-        return Err(ArgError::Invalid(
-            "longitude must be between -180 and 180.".to_string(),
-        ));
-    }
+    let location = parse_location(positional[0], positional[1], positional[2])
+        .map_err(|e| ArgError::Invalid(validation_message(e)))?;
 
     Ok(Command::Add(AddArgs {
-        name: name.to_string(),
-        lat,
-        lon,
-        lat_text,
-        lon_text,
+        name: location.name,
+        lat: location.lat,
+        lon: location.lon,
+        lat_text: location.lat_text,
+        lon_text: location.lon_text,
         restart,
     }))
 }
 
-fn parse_coord(text: &str) -> Option<f64> {
-    text.parse::<f64>().ok().filter(|v| v.is_finite())
+fn validation_message(error: InputError) -> String {
+    match error {
+        InputError::EmptyName => "the location name must not be empty.",
+        InputError::NotANumber | InputError::NotFinite => {
+            "latitude and longitude must be numbers (e.g. 52.5200 13.4050)."
+        }
+        InputError::LatitudeOutOfRange => {
+            "latitude must be between -90 and 90 (latitude comes first)."
+        }
+        InputError::LongitudeOutOfRange => "longitude must be between -180 and 180.",
+    }
+    .to_string()
 }
 
 #[cfg(test)]

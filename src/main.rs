@@ -1,3 +1,4 @@
+mod cli;
 mod store;
 mod window;
 
@@ -111,6 +112,10 @@ fn show_about(app: &adw::Application) {
 }
 
 fn main() -> glib::ExitCode {
+    if std::env::args_os().len() > 1 {
+        return cli::run();
+    }
+
     let app = adw::Application::builder().application_id(APP_ID).build();
 
     app.connect_startup(|app| {

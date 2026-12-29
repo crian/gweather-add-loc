@@ -6,12 +6,12 @@ Works with both **native packages** and **Flatpak** installations on **GNOME 40+
 
 ![Weather Locations next to GNOME Weather](docs/screenshot.png)
 
-Two tools are included:
+The app comes as one binary with two modes:
 
-| Tool | What it is |
+| Mode | What it is |
 | --- | --- |
 | 🖥️ **GTK app** (`gweather-add-loc`) | GTK4/libadwaita app written in Rust: add, list and remove locations |
-| 📜 **Bash script** (`gweather-add-loc.sh`) | Simple standalone script to add a location from the terminal |
+| 💻 **CLI** (`gweather-add-loc [--no-restart] ...`) | Add a location from the terminal with the same binary |
 
 > 📍 **Coordinates:** always enter **latitude first, then longitude** (e.g. Berlin: `52.5200` / `13.4050`). Swapped values place the location somewhere else on the globe and the weather will be wrong.
 
@@ -22,12 +22,15 @@ Two tools are included:
 * Formats and injects the exact `libgweather-4` GVariant data structure
 * Gracefully restarts GNOME Weather to apply changes immediately
 
+Both modes:
+
+* Enter coordinates with `.` or `,` as decimal separator
+* Put new locations at the **top** of the list, where they become the current location
+* Choose whether GNOME Weather should be restarted after a change
+
 The GTK app additionally lets you:
 
 * See all saved locations and **remove** them
-* New locations are added at the **top** of the list and become the current location
-* Enter coordinates with `.` or `,` as decimal separator
-* Choose whether GNOME Weather should be restarted after a change
 
 ## 🖥️ GTK app
 
@@ -35,6 +38,8 @@ The GTK app additionally lets you:
 
 * GTK 4 and libadwaita **>= 1.4**
 * glibc **>= 2.39** (for the prebuilt binary, which is built on Ubuntu 24.04)
+
+Both modes use the same binary, so these requirements apply to the CLI as well.
 
 ### Install a prebuilt binary
 
@@ -87,7 +92,7 @@ makepkg -si
 
 **Build from source:**
 
-A `PKGBUILD` contributed by [@Mel34](https://github.com/Mel34) is available in [`contrib/arch/`](contrib/arch/PKGBUILD). It builds the GTK app from source and also installs the Bash script as `gweather-add-loc.sh`:
+A `PKGBUILD` contributed by [@Mel34](https://github.com/Mel34) is available in [`contrib/arch/`](contrib/arch/PKGBUILD). It builds the app from source:
 
 ```bash
 git clone https://github.com/crian/gweather-add-loc.git
@@ -97,43 +102,26 @@ makepkg -si
 
 The source `PKGBUILD` is community-maintained and not tested by the repository owner. Please open an issue or a pull request if something breaks.
 
-## 📜 Bash script
-
-### 🚀 Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/crian/gweather-add-loc.git
-cd gweather-add-loc
-```
+## 💻 Command line
 
 ### ⚙️ Usage
 
 ```bash
-./gweather-add-loc.sh [--no-restart] "Location Name" LATITUDE LONGITUDE
+gweather-add-loc [--no-restart] "Location Name" LATITUDE LONGITUDE
 ```
 
 Latitude comes first. `.` and `,` both work as decimal separator.
 
-By default the new location is put at the **top** of the list, so GNOME Weather uses it as the current location. Use `--no-restart` to skip restarting GNOME Weather.
-
-#### 📦 Dependencies
-
-`awk` is required. If PyGObject is available, the script uses GLib to encode the `libgweather-4` value; otherwise it falls back to an awk-based encoder. PyGObject is optional but handles unusual location names more robustly:
-
-* **Debian/Ubuntu:** `sudo apt install python3-gi`
-* **Fedora:** `sudo dnf install python3-gobject`
-* **Arch Linux:** `sudo pacman -S python-gobject`
+By default the new location is put at the **top** of the list, so GNOME Weather uses it as the current location. Use `--no-restart` to skip restarting GNOME Weather. `--help` shows all options.
 
 #### 💡 Example
 
 Add Berlin:
 ```bash
-./gweather-add-loc.sh "Berlin" 52.5200 13.4050
+gweather-add-loc "Berlin" 52.5200 13.4050
 ```
 
-The script validates the input, automatically converts the coordinates to radians, formats the `libgweather-4` GVariant string, updates `gsettings`, and restarts `gnome-weather` to apply the changes.
+The CLI validates the input, converts the coordinates to radians, writes the `libgweather-4` GVariant entry to `gsettings`, and restarts `gnome-weather` to apply the changes.
 
 ## 🚀 Releasing
 

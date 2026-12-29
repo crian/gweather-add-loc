@@ -70,8 +70,7 @@ jobs:
           cp target/release/gweather-add-loc "release/$name/"
           cp Makefile README.md LICENSE "release/$name/"
           cp -r data "release/$name/data"
-          cp gweather-add-loc.sh CHANGELOG.md "release/$name/"
-          chmod +x "release/$name/gweather-add-loc.sh"
+          cp CHANGELOG.md "release/$name/"
           tar -czf "$name.tar.gz" -C release "$name"
           echo "ASSET=$name.tar.gz" >> "$GITHUB_ENV"
 

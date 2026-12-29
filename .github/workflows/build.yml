@@ -75,10 +75,8 @@ jobs:
       - name: Lint shell scripts
         run: |
           shellcheck \
-            gweather-add-loc.sh \
             contrib/arch/bump.sh \
             .github/scripts/changelog-entry.sh \
-            .github/scripts/test-script.sh \
             .github/scripts/update-changelog.sh
 
       - name: Test changelog scripts
@@ -104,24 +102,3 @@ jobs:
 
       - name: Validate desktop entry
         run: desktop-file-validate data/io.github.crian.GWeatherAddLoc.desktop
-
-  build-script:
-    name: Build Script Test
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install test dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-gi gir1.2-glib-2.0
-
-      - name: Test script syntax
-        run: bash -n gweather-add-loc.sh
-
-      - name: Test script help
-        run: ./gweather-add-loc.sh --help
-
-      - name: Smoke test GVariant output
-        run: ./.github/scripts/test-script.sh

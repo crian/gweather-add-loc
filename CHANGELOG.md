@@ -9,6 +9,10 @@ with [git-cliff](https://git-cliff.org/).
 
 ## Unreleased
 
+### Changed
+
+- **cli:** Build the CLI into the main binary and remove the Bash helper script
+
 ## 0.1.6 - 2026-11-20
 
 ### Changed

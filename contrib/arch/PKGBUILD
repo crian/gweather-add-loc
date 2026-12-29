@@ -15,7 +15,6 @@ depends=(
     'glibc'
     'gcc-libs'
     'glib2'
-    'gawk'
     'procps-ng'
 )
 
@@ -27,7 +26,6 @@ makedepends=(
 optdepends=(
     'gnome-weather: the app these locations are added to'
     'flatpak: support for Flatpak installations of GNOME Weather'
-    'python-gobject: robust GVariant encoding in the helper script'
 )
 
 source=(
@@ -60,10 +58,6 @@ package() {
     # Main application
     install -Dm755 "target/release/$pkgname" \
         "$pkgdir/usr/bin/$pkgname"
-
-    # Bash helper script
-    install -Dm755 "gweather-add-loc.sh" \
-        "$pkgdir/usr/bin/gweather-add-loc.sh"
 
     # Desktop entry
     install -Dm644 \

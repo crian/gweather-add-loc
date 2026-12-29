@@ -9,9 +9,15 @@ with [git-cliff](https://git-cliff.org/).
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-29
+
+### Added
+
+- **cli:** Add CLI mode and drop the Bash script
+
 ### Changed
 
-- **cli:** Build the CLI into the main binary and remove the Bash helper script
+- Share validation and cover restart path
 
 ## 0.1.6 - 2026-11-20
 

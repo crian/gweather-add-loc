@@ -2,7 +2,7 @@
 # Contributor: Mel34 <13254332+Mel34@users.noreply.github.com>
 
 pkgname=gweather-add-loc
-pkgver=0.1.6
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Add custom locations with arbitrary coordinates to GNOME Weather"
 arch=('x86_64')
@@ -32,7 +32,7 @@ source=(
     "$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
 )
 
-sha256sums=('f2f938ad1bbcbc197067566eca1f6444f6a39c8773ae24ac1777b1dca262ba05')
+sha256sums=('5660a229f93928b1d7f55bb1999927fce7d5756cd8732f04ebec4a7de3336759')
 
 prepare() {
     cd "$pkgname-$pkgver"
